@@ -25,7 +25,7 @@ def test_build_aligns_audio_and_video(tmp_path):
     sr = 24000
     wav = tmp_path / "a.wav"
     sf.write(wav, (0.3 * np.sin(np.arange(sr // 2) / 4)).astype(np.float32), sr)   # 0.5 s
-    timeline = [{"t": t0 + 1.0, "wav": wav, "dur": 0.5, "text": "Bonjour, l'équipe"}]
+    timeline = [{"t": t0 + 1.0, "wav": wav, "dur": 0.5, "text": "Hello, café team"}]
     res = mux.build(frames, timeline, tmp_path / "o.mp4", tmp_path / "o.srt", tmp_path, log=lambda *a: None)
 
     s = probe(res["mp4"])
@@ -37,7 +37,7 @@ def test_build_aligns_audio_and_video(tmp_path):
     assert first == pytest.approx(1.0, abs=0.02)
 
     srt = res["srt"].read_text(encoding="utf-8")
-    assert "00:00:01,000 --> 00:00:01,500" in srt and "Bonjour, l'équipe" in srt
+    assert "00:00:01,000 --> 00:00:01,500" in srt and "Hello, café team" in srt
 
 
 def test_srt_time_format():

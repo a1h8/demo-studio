@@ -27,7 +27,7 @@ def load_avatar(cfg: dict, root: Path | None = None) -> str:
     custom = cfg.get("avatar_svg")
     path = ((root or Path.cwd()) / custom).resolve() if custom else HERE / "avatar.svg"
     if not path.exists():
-        raise scenario.ScenarioError(f"avatar introuvable : {path}")
+        raise scenario.ScenarioError(f"avatar not found: {path}")
     svg = path.read_text(encoding="utf-8")
     if "dsav-" not in svg:
         for i in set(re.findall(r'id="([A-Za-z][\w-]*)"', svg)):
@@ -46,7 +46,7 @@ def overlay_script(cfg: dict, root: Path | None = None) -> str:
 def slide_url(scn: dict, target: str, work: Path) -> str:
     path = (scn["dir"] / target).resolve()
     if not path.exists():
-        raise scenario.ScenarioError(f"slide introuvable : {path}")
+        raise scenario.ScenarioError(f"slide not found: {path}")
     if path.suffix.lower() in (".html", ".htm"):
         return path.as_uri()
     page = work / f"slide-{path.stem}.html"
@@ -86,7 +86,7 @@ class Player:
         try:
             loc.wait_for(state="visible")
         except Exception:
-            raise scenario.ScenarioError(f"étape {i} : élément introuvable « {sel} »") from None
+            raise scenario.ScenarioError(f"step {i}: element not found \"{sel}\"") from None
         loc.scroll_into_view_if_needed()
         box = loc.bounding_box()
         return loc, box
@@ -138,7 +138,7 @@ class Player:
         steps = self.scn["steps"]
         for i, (step, v) in enumerate(zip(steps, voices), 1):
             act, arg = scenario.action_of(step)
-            self.log(f"  étape {i:>2}/{len(steps)} {act or 'say'} {'' if arg is None else str(arg)[:60]}")
+            self.log(f"  step {i:>2}/{len(steps)} {act or 'say'} {'' if arg is None else str(arg)[:60]}")
             self.page.evaluate("() => { __demo.highlight(null); __demo.subtitle('') }")
             if act in ("goto", "slide"):
                 url = scenario.resolve_url(self.cfg, arg) if act == "goto" else slide_url(self.scn, arg, work)
@@ -177,7 +177,7 @@ def render(scn: dict, headless: bool | None = None, log=print) -> dict:
             f.unlink()
     frames_dir.mkdir(parents=True, exist_ok=True)
 
-    log("1/3 voix")
+    log("1/3 voice")
     voices = tts.synth_steps(scn, log)
     log("2/3 capture")
     frames, timeline = [], []
@@ -211,7 +211,7 @@ def render(scn: dict, headless: bool | None = None, log=print) -> dict:
                 pass
             browser.close()
     if not frames:
-        raise RuntimeError("aucune image capturée")
-    log(f"3/3 montage ({len(frames)} images)")
+        raise RuntimeError("no frame captured")
+    log(f"3/3 muxing ({len(frames)} frames)")
     name = scn["path"].stem
     return mux.build(frames, timeline, out_dir / f"{name}.mp4", out_dir / f"{name}.srt", work, log)

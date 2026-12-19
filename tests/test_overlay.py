@@ -47,9 +47,9 @@ def test_mouth_follows_envelope(page):
 
 
 def test_subtitle_and_highlight(page):
-    page.evaluate("__demo.subtitle('Bonjour <b>pas du HTML</b>')")
+    page.evaluate("__demo.subtitle('Hello <b>not HTML</b>')")
     sub = page.locator("#dsov .sub")
-    assert sub.inner_text() == "Bonjour <b>pas du HTML</b>"   # plain text, never parsed as HTML
+    assert sub.inner_text() == "Hello <b>not HTML</b>"   # plain text, never parsed as HTML
     page.evaluate("__demo.highlight({x:10,y:20,width:100,height:50})")
     page.wait_for_timeout(400)
     assert page.evaluate("getComputedStyle(document.querySelector('#dsov .hl')).opacity") == "1"
@@ -69,11 +69,11 @@ def test_cursor_survives_navigation(page, mock_url):
 def test_speech_restored_after_full_reload(page, mock_url):
     scn = {"config": dict(scenario.DEFAULTS), "steps": [], "dir": None}
     pl = Player(scn, page, log=lambda *a: None)
-    pl.say = {"text": "Phrase en cours", "env": [0.8] * 120, "t": time.time()}
+    pl.say = {"text": "Sentence in progress", "env": [0.8] * 120, "t": time.time()}
     pl.show_speech()
     page.reload()                                          # full navigation mid-sentence
     pl.wait_until(time.time() + 1.0)
-    assert page.locator("#dsov .sub").inner_text() == "Phrase en cours"
+    assert page.locator("#dsov .sub").inner_text() == "Sentence in progress"
 
 
 def test_custom_avatar_ids_are_prefixed(tmp_path):

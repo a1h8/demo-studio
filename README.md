@@ -1,115 +1,122 @@
 # demo-studio
 
-Vidéos de démo **rejouables** pour n'importe quelle application web et pour des slides : un scénario YAML versionné, une voix de synthèse locale, un navigateur piloté, un MP4 à la fin. Quand l'application change, on relance, la vidéo se régénère.
+**Replayable** demo videos for any web application, and for slides: a version-controlled YAML scenario, a local text-to-speech voice, a driven browser, an MP4 at the end. When the application changes, run it again and the video regenerates.
 
 ```
-scénario.yaml ──► voix (Kokoro, local) ──► navigateur piloté au rythme des phrases ──► MP4 + SRT
-                     │ durée + enveloppe audio      │ curseur, surlignage, sous-titres, avatar
-                     └──────────── lip-sync de l'avatar calé sur le vrai signal ┘
+scenario.yaml ──► voice (Kokoro, local) ──► browser driven at the pace of the speech ──► MP4 + SRT
+                     │ duration + audio envelope     │ cursor, highlight, subtitles, avatar
+                     └──────────── avatar lip-sync driven by the real audio signal ┘
 ```
 
-Tout est gratuit, open source et tourne hors ligne une fois installé. Rien ne part dans le cloud.
+Everything is free, open source, and runs offline once installed. Nothing is sent to the cloud.
 
-## Installation (une fois)
+## Install (once)
 
-Prérequis : Python 3.10+, ffmpeg dans le PATH, Edge ou Chrome installé.
+Requirements: Python 3.10+, ffmpeg on the PATH, Edge or Chrome installed.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate      # Windows : .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python demo.py models                                   # ~350 Mo : modèle Kokoro + voix
+python demo.py models                                   # ~350 MB: Kokoro model + voices
 ```
 
-Derrière un proxy d'entreprise :
+Behind a corporate proxy:
 
-- **pip** : passe par ton miroir PyPI (`pip install -i https://<miroir>/simple -r requirements.txt`).
-- **Modèle Kokoro** : dépose les deux fichiers (`kokoro-v1.0.onnx`, `voices-v1.0.bin`) dans ton dépôt d'artefacts, puis `python demo.py models --mirror https://<artefacts>/kokoro`.
-- **Navigateur** : rien à télécharger avec `browser: {channel: msedge}` (ou `chrome`). La capture utilise le screencast de Chromium/Edge, pas le binaire vidéo de Playwright.
+- **pip**: use your PyPI mirror (`pip install -i https://<mirror>/simple -r requirements.txt`).
+- **Kokoro model**: upload the two files (`kokoro-v1.0.onnx`, `voices-v1.0.bin`) to your artifact repository, then run `python demo.py models --mirror https://<artifacts>/kokoro`.
+- **Browser**: nothing to download with `browser: {channel: msedge}` (or `chrome`). Capture uses the Chromium/Edge screencast, not Playwright's video binary.
 
-## Les 4 commandes
+## The 4 commands
 
-| Commande | Ce qu'elle fait |
+| Command | What it does |
 |---|---|
-| `python demo.py login demo.yaml` | Ouvre le navigateur, tu te connectes au SSO, la session est gardée dans `.auth/state.json` |
-| `python demo.py record demo.yaml --start /catalog` | Tu navigues dans l'application, chaque clic, saisie ou changement de page devient une étape. **Alt+clic** = surligner sans cliquer |
-| `python demo.py voice demo.yaml` | Génère seulement la voix, pour vérifier la prononciation (`out/demo-voix.wav`) |
-| `python demo.py render demo.yaml` | Produit `out/demo.mp4` et `out/demo.srt`. `--headed` pour regarder le rendu en direct |
+| `python demo.py login demo.yaml` | Opens the browser, you sign in (SSO), the session is kept in `.auth/state.json` |
+| `python demo.py record demo.yaml --start /catalog` | You browse the application; every click, input or page change becomes a step. **Alt+click** = highlight without clicking |
+| `python demo.py voice demo.yaml` | Synthesizes the voice only, to check pronunciation (`out/demo-voice.wav`) |
+| `python demo.py render demo.yaml` | Produces `out/demo.mp4` and `out/demo.srt`. Add `--headed` to watch the run live |
 
-Flux type : `login` → `record` → tu écris les phrases (`say`) dans le YAML → `voice` → `render`.
+Typical flow: `login` → `record` → write the sentences (`say`) in the YAML → `voice` → `render`.
 
-## Le scénario
+## The scenario
 
 ```yaml
-title: Découvrir le catalogue
+title: Discover the catalog
 config:
   base_url: https://app.example.com
   browser: {channel: msedge}
-  voice: {engine: kokoro, voice: ff_siwis, speed: 1.0}
-  notice: Voix de synthèse
+  voice: {engine: kokoro, voice: af_heart, lang: en-us, speed: 1.0}
+  notice: Synthetic voice
 steps:
-  - slide: slides/intro.html            # ou une image : slides/archi.png
-    say: Bienvenue…
+  - slide: slides/intro.html            # or an image: slides/architecture.png
+    say: Welcome…
   - goto: /catalog
-    say: Voici le catalogue…
-  - fill: {selector: 'input[placeholder="Filtrer"]', text: checkout}
-    say: Je cherche ce qui touche au tunnel de commande.
+    say: Here is the catalog…
+  - fill: {selector: 'input[placeholder="Filter"]', text: checkout}
+    say: Let's look for everything related to checkout.
   - highlight: '[data-testid="about-card"]'
-    say: Ici, la fiche d'identité.
+    say: This is the component's identity card.
   - click: text="CI/CD"
-    say: Et l'état des derniers pipelines.
-    pause: 1.2                          # silence après la phrase (défaut 0,5 s)
+    say: And the status of the latest pipelines.
+    pause: 1.2                          # silence after the sentence (default 0.5 s)
 ```
 
-Actions : `goto`, `slide`, `click`, `fill`, `press` (`{selector, key}`), `hover`, `highlight`, `scroll` (pixels), `wait` (secondes). Une action au plus par étape. L'action démarre 0,4 s après le début de la phrase (`action_at`), et l'étape dure le temps de la phrase.
+Actions: `goto`, `slide`, `click`, `fill`, `press` (`{selector, key}`), `hover`, `highlight`, `scroll` (pixels), `wait` (seconds). At most one action per step. The action starts 0.4 s after the sentence begins (`action_at`), and the step lasts as long as the sentence.
 
-Options utiles dans `config` : `viewport`, `avatar` (true/false), `avatar_size`, `subtitles`, `notice`, `pause`, `action_at`, `hold` (durée minimale d'affichage après une action, 0,8 s), `timeout`, `output`.
+Useful `config` options: `viewport`, `locale`, `avatar` (true/false), `avatar_size`, `avatar_svg`, `subtitles`, `notice`, `pause`, `action_at`, `hold` (minimum on-screen time after an action, 0.8 s), `timeout`, `output`.
 
-Autres voix : `{engine: piper, model: voix/fr_FR-xxx.onnx}` ou `{engine: espeak, voice: fr}` (robotique, pour tester).
+### Voices
 
-## Ton propre avatar
+| Engine | Config | Notes |
+|---|---|---|
+| Kokoro (default) | `{engine: kokoro, voice: af_heart, lang: en-us}` | Natural, fast on CPU. Other voices: `af_bella`, `am_adam`, `bf_emma`… |
+| Kokoro, French | `{engine: kokoro, voice: ff_siwis, lang: fr-fr}` | |
+| Piper | `{engine: piper, model: voices/en_US-xxx.onnx}` | Very light |
+| espeak-ng | `{engine: espeak, voice: en}` | Robotic, handy for testing |
 
-L'avatar par défaut est un personnage générique. Pour utiliser le tien : `avatar_svg: mon-avatar.svg` dans `config` (chemin relatif au scénario), ou `avatar: false` pour aucun avatar.
+## Your own avatar
 
-Pour que la bouche et les yeux bougent, le SVG doit reprendre les ids de `demostudio/avatar.svg` : `headG` (tête), `lidL`/`lidR` et `lashL`/`lashR` (paupières), `mF`, `mClip`, `mT`, `mTo`, `mL`, `mU`, `dL`, `dR` (bouche). Le plus simple : copier l'avatar par défaut et redessiner le reste. Sans ces ids, l'avatar s'affiche quand même, immobile. Les ids sont préfixés automatiquement pour ne pas entrer en conflit avec la page.
+The default avatar is a generic character. To use your own: `avatar_svg: my-avatar.svg` in `config` (path relative to the scenario), or `avatar: false` for none.
 
-## Essayer sur la maquette
+For the mouth and eyes to move, the SVG must reuse the ids of `demostudio/avatar.svg`: `headG` (head), `lidL`/`lidR` and `lashL`/`lashR` (eyelids), `mF`, `mClip`, `mT`, `mTo`, `mL`, `mU`, `dL`, `dR` (mouth). The easiest way is to copy the default avatar and redraw the rest. Without these ids the avatar is still shown, just static. Ids are prefixed automatically so they never clash with the page.
+
+## Try it on the mock app
 
 ```bash
 cd examples/mock-app && python -m http.server 8765 &
-cd .. && python ../demo.py render catalogue.yaml
+cd .. && python ../demo.py render catalog.yaml
 ```
 
 ## Tests
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest            # ~40 s, sans modèle de voix ni application réelle
-python -m pytest -m "not browser"   # seulement les tests rapides, sans navigateur
+python -m pytest                    # ~40 s, no voice model or real application needed
+python -m pytest -m "not browser"   # fast tests only, no browser
 ```
 
-Ce que couvre la suite (39 tests) :
+What the suite covers:
 
-- **Scénario** : validation des étapes, fusion de la config, construction et inversion des URL, aller-retour YAML.
-- **Voix** : enveloppe de lip-sync, cache (une phrase n'est synthétisée qu'une fois, puis régénérée si la voix change), messages d'erreur. Une voix factice remplace Kokoro.
-- **Montage** : le son démarre au bon instant (à 20 ms près), dimensions paires pour H.264, sous-titres SRT.
-- **Incrustation** : aucune erreur JS, clics non captés, bouche qui suit l'audio puis revient au repos, sous-titres en texte brut, curseur conservé et phrase rétablie après un rechargement de page.
-- **Enregistreur** : navigation complète, Alt+clic sans effet sur la page, sélecteurs uniques, Entrée enregistrée une seule fois, mots de passe jamais enregistrés.
-- **Rendu de bout en bout** sur la maquette : MP4 et SRT cohérents, cadre de surlignage présent à l'image, erreur claire avec le numéro d'étape si un sélecteur ne trouve rien, slides en image.
+- **Scenario**: step validation, config merging, URL building and inversion, YAML round trip.
+- **Voice**: lip-sync envelope, cache (a sentence is synthesized once, then again only if the voice changes), error messages. A fake voice replaces Kokoro.
+- **Muxing**: audio starts at the right time (within 20 ms), even dimensions for H.264, SRT subtitles.
+- **Overlay**: no JS errors, page clicks not captured, mouth follows the audio then returns to rest, subtitles as plain text, cursor kept and sentence restored after a page reload, custom avatars.
+- **Recorder**: full navigation, Alt+click has no effect on the page, unique selectors, Enter recorded once, passwords never recorded.
+- **End-to-end render** on the mock app: consistent MP4 and SRT, highlight box visible on screen, clear error with the step number when a selector matches nothing, image slides.
 
-La CI GitHub Actions (`.github/workflows/tests.yml`) lance la suite à chaque push.
+GitHub Actions (`.github/workflows/tests.yml`) runs the suite on every push.
 
-## Points de vigilance
+## Things to watch
 
-- **`.auth/state.json` contient ta session SSO** : ne jamais le committer (déjà dans `.gitignore`), le régénérer avec `login` quand il expire.
-- **Les vidéos montrent ton application** : traite-les avec la même confidentialité que l'application elle-même.
-- **Mention « voix de synthèse »** affichée en bas à gauche : garde-la, par transparence.
-- **Sélecteurs** : l'enregistreur préfère `data-testid`, puis le texte visible, puis `aria-label`, puis un chemin CSS. Un chemin CSS casse au premier changement d'interface : remplace-le à la main par un sélecteur stable.
-- **Nouvel onglet** : la capture suit un seul onglet. Un lien qui ouvre un nouvel onglet n'apparaîtra pas : utilise `goto` vers son URL.
-- **Champs mot de passe** : jamais enregistrés.
+- **`.auth/state.json` holds your SSO session**: never commit it (already in `.gitignore`); regenerate it with `login` when it expires.
+- **Videos show your application**: treat them with the same confidentiality as the application itself.
+- **"Synthetic voice" notice** shown bottom left: keep it, for transparency.
+- **Selectors**: the recorder prefers `data-testid`, then visible text, then `aria-label`, then a CSS path. A CSS path breaks at the first UI change: replace it by hand with a stable selector.
+- **New tabs**: capture follows a single tab. A link that opens a new tab won't show up: use `goto` to its URL.
+- **Password fields**: never recorded.
 
-## Licences
+## Licenses
 
-- Code : MIT (voir `LICENSE`).
-- Kokoro-82M : Apache 2.0. kokoro-onnx : MIT.
-- Voix `ff_siwis` : issue de la base SIWIS (Idiap), CC BY 4.0. Créditer « Voix : SIWIS French Speech Synthesis Database, Idiap » en fin de vidéo ou dans la description.
-- Playwright : Apache 2.0. ffmpeg : LGPL/GPL selon la compilation, utilisé en outil externe.
+- Code: MIT (see `LICENSE`).
+- Kokoro-82M: Apache 2.0. kokoro-onnx: MIT.
+- French voice `ff_siwis`: derived from the SIWIS database (Idiap), CC BY 4.0. Credit "Voice: SIWIS French Speech Synthesis Database, Idiap" at the end of the video or in its description.
+- Playwright: Apache 2.0. ffmpeg: LGPL/GPL depending on the build, used as an external tool.

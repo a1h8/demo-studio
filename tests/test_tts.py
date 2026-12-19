@@ -21,11 +21,11 @@ def test_envelope_empty():
 
 
 def test_synth_steps_cache_and_skip(write_scn, fake_tts):
-    p = write_scn({}, [{"say": "Première phrase."}, {"click": "a"}, {"say": "Deuxième phrase, plus longue."}])
+    p = write_scn({}, [{"say": "First sentence."}, {"click": "a"}, {"say": "Second sentence, a longer one."}])
     scn = scenario.load(p)
     out = tts.synth_steps(scn, log=lambda *a: None)
     assert out[1] is None
-    assert [v["text"] for v in (out[0], out[2])] == ["Première phrase.", "Deuxième phrase, plus longue."]
+    assert [v["text"] for v in (out[0], out[2])] == ["First sentence.", "Second sentence, a longer one."]
     assert out[2]["dur"] > out[0]["dur"] > 0
     assert len(out[0]["env"]) == pytest_approx_frames(out[0]["dur"])
     assert len(fake_tts.calls) == 2
@@ -34,7 +34,7 @@ def test_synth_steps_cache_and_skip(write_scn, fake_tts):
 
 
 def test_cache_invalidated_by_voice_change(write_scn, fake_tts):
-    scn = scenario.load(write_scn({}, [{"say": "Même texte."}]))
+    scn = scenario.load(write_scn({}, [{"say": "Same text."}]))
     tts.synth_steps(scn, log=lambda *a: None)
     scn["config"]["voice"]["speed"] = 1.2
     tts.synth_steps(scn, log=lambda *a: None)
@@ -47,7 +47,7 @@ def test_kokoro_missing_model_message(tmp_path):
     except tts.TTSError as e:
         assert "demo.py models" in str(e) or "kokoro-onnx" in str(e)
     else:
-        raise AssertionError("aurait dû échouer")
+        raise AssertionError("should have failed")
 
 
 def test_unknown_engine(tmp_path):

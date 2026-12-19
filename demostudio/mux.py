@@ -17,7 +17,7 @@ def _srt_time(s: float) -> str:
 def build(frames, timeline, mp4: Path, srt: Path, work: Path, log=print) -> dict:
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
-        raise RuntimeError("ffmpeg introuvable dans le PATH")
+        raise RuntimeError("ffmpeg not found on PATH")
     frames = sorted(frames)
     t0, t_last = frames[0][0], frames[-1][0]
     total = (t_last - t0) + 0.6
@@ -58,5 +58,5 @@ def build(frames, timeline, mp4: Path, srt: Path, work: Path, log=print) -> dict
         for n, item in enumerate(timeline, 1):
             a = item["t"] - t0
             f.write(f"{n}\n{_srt_time(a)} --> {_srt_time(a + item['dur'])}\n{item['text']}\n\n")
-    log(f"  vidéo : {mp4}\n  sous-titres : {srt}\n  durée : {total:.1f} s")
+    log(f"  video: {mp4}\n  subtitles: {srt}\n  duration: {total:.1f} s")
     return {"mp4": mp4, "srt": srt, "duration": total}

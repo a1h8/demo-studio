@@ -56,7 +56,7 @@ RECORD_JS = r"""
     emit({ type: 'click', selector: selector(el) });
   }, true);
   const fill = el => {
-    if (el.type === 'password') { emit({ type: 'note', text: 'champ mot de passe ignoré' }); return }
+    if (el.type === 'password') { emit({ type: 'note', text: 'password field ignored' }); return }
     if (sent.get(el) === el.value) return;
     sent.set(el, el.value); emit({ type: 'fill', selector: selector(el), text: el.value });
   };
@@ -123,8 +123,8 @@ def record(scn: dict, start: str | None, out_path, log=print) -> int:
         page = ctx.new_page()
         rec.attach(ctx, page)
         page.goto(scenario.resolve_url(scn["config"], start or "/"))
-        log("Enregistrement en cours. Navigue dans le navigateur ; Alt+clic pour surligner.\n"
-            "Ferme la fenêtre ou fais Ctrl+C ici pour terminer.")
+        log("Recording. Browse in the window; Alt+click to highlight.\n"
+            "Close the window or press Ctrl+C here to stop.")
         try:
             while browser.is_connected() and not page.is_closed():
                 page.wait_for_timeout(300)

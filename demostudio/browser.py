@@ -19,7 +19,7 @@ def launch(p, scn: dict, headless: bool | None = None):
         device_scale_factor=1,
         storage_state=str(state) if state.exists() else None,
         ignore_https_errors=bool(b.get("ignore_https_errors")),
-        locale="fr-FR",
+        locale=cfg.get("locale", "en-US"),
     )
     ctx.set_default_timeout(cfg["timeout"] * 1000)
     return browser, ctx

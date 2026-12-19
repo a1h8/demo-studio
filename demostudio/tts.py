@@ -1,7 +1,7 @@
 """Local text-to-speech (no cloud) and amplitude envelope for lip-sync.
 
 Engines:
-  kokoro: Kokoro-82M as ONNX (Apache 2.0), French voice ff_siwis, runs on CPU.
+  kokoro: Kokoro-82M as ONNX (Apache 2.0), English and French voices, runs on CPU.
   piper:  piper binary + a .onnx voice model.
   espeak: espeak-ng, very robotic, handy to test the pipeline.
 """
@@ -33,14 +33,14 @@ class _Kokoro:
         try:
             from kokoro_onnx import Kokoro
         except ImportError:
-            raise TTSError("kokoro-onnx absent : pip install kokoro-onnx") from None
+            raise TTSError("kokoro-onnx missing: pip install kokoro-onnx") from None
         d = (root / vcfg.get("model_dir", "models")).resolve()
         missing = [f for f in KOKORO_FILES if not (d / f).exists()]
         if missing:
-            raise TTSError(f"modèle Kokoro manquant dans {d} ({', '.join(missing)}) : lance « python demo.py models »")
+            raise TTSError(f"Kokoro model missing in {d} ({', '.join(missing)}): run \"python demo.py models\"")
         self.k = Kokoro(str(d / "kokoro-v1.0.onnx"), str(d / "voices-v1.0.bin"))
-        self.voice, self.speed = vcfg.get("voice", "ff_siwis"), float(vcfg.get("speed", 1.0))
-        self.lang = vcfg.get("lang", "fr-fr")
+        self.voice, self.speed = vcfg.get("voice", "af_heart"), float(vcfg.get("speed", 1.0))
+        self.lang = vcfg.get("lang", "en-us")
 
     def synth(self, text: str):
         samples, sr = self.k.create(text, voice=self.voice, speed=self.speed, lang=self.lang)
@@ -54,7 +54,7 @@ class _Cli:
         self.engine, self.v = engine, vcfg
         exe = vcfg.get("binary") or ("piper" if engine == "piper" else "espeak-ng")
         if not shutil.which(exe) and not Path(exe).exists():
-            raise TTSError(f"{exe} introuvable dans le PATH")
+            raise TTSError(f"{exe} not found on PATH")
         self.exe, self.root = exe, root
 
     def synth(self, text: str):
@@ -67,7 +67,7 @@ class _Cli:
                                input=text.encode("utf-8"), check=True, capture_output=True)
             else:
                 rate = int(160 * float(self.v.get("speed", 1.0)))
-                subprocess.run([self.exe, "-v", self.v.get("voice", "fr"), "-s", str(rate), "-w", str(out), text],
+                subprocess.run([self.exe, "-v", self.v.get("voice", "en"), "-s", str(rate), "-w", str(out), text],
                                check=True, capture_output=True)
             data, sr = sf.read(out, dtype="float32", always_2d=False)
             if data.ndim > 1:
@@ -81,7 +81,7 @@ def make_engine(vcfg: dict, root: Path):
         return _Kokoro(vcfg, root)
     if eng in ("piper", "espeak"):
         return _Cli(vcfg, root, eng)
-    raise TTSError(f"moteur inconnu : {eng}")
+    raise TTSError(f"unknown engine: {eng}")
 
 
 def envelope(samples: np.ndarray, sr: int, fps: int = ENV_FPS) -> list[float]:
@@ -116,7 +116,7 @@ def synth_steps(scn: dict, log=print) -> list[dict | None]:
         wav = cache / f"{key}.wav"
         if not wav.exists():
             engine = engine or make_engine(vcfg, root)
-            log(f"  voix {i:>2} : {text[:70]}{'…' if len(text) > 70 else ''}")
+            log(f"  voice {i:>2}: {text[:70]}{'…' if len(text) > 70 else ''}")
             samples, sr = engine.synth(text)
             sf.write(wav, samples, sr)
         data, sr = sf.read(wav, dtype="float32", always_2d=False)
@@ -131,10 +131,10 @@ def download_models(dest: Path, mirror: str | None = None, log=print) -> None:
     for name, url in KOKORO_FILES.items():
         target = dest / name
         if target.exists():
-            log(f"  déjà présent : {target}")
+            log(f"  already present: {target}")
             continue
         src = f"{mirror.rstrip('/')}/{name}" if mirror else url
-        log(f"  téléchargement : {src}")
+        log(f"  downloading: {src}")
         tmp = target.with_suffix(".part")
         urllib.request.urlretrieve(src, tmp)
         tmp.rename(target)

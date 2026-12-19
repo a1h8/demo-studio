@@ -1,0 +1,36 @@
+# Example scenario played on the mock app (examples/mock-app).
+# For your real application: change base_url, run "login" once, then "record" or edit the steps.
+title: Discover the catalog
+config:
+  base_url: http://localhost:8765/index.html#
+  viewport: {width: 1440, height: 900}
+  voice: {engine: kokoro, voice: af_heart, lang: en-us, speed: 1.0, model_dir: ../models}
+  notice: Synthetic voice
+steps:
+  - slide: slides/intro.html
+    say: Welcome. In three minutes, we will see how the catalog answers three questions. What, who, and in what state.
+
+  - goto: /catalog
+    say: Here is the catalog. Every team declares its components, and the platform derives everything else.
+
+  - fill: {selector: 'input[placeholder="Filter"]', text: checkout}
+    say: Let's look for everything related to checkout.
+
+  - highlight: '[data-testid="row-checkout-api"]'
+    say: For each component, you immediately see its owner and its lifecycle.
+
+  - click: text="checkout-api"
+    say: Let's open the checkout API.
+
+  - highlight: '[data-testid="about-card"]'
+    say: This is its identity card. No more hunting for who to call during an incident.
+
+  - click: text="CI/CD"
+    say: And in the CI CD tab, the status of the latest pipelines.
+
+  - click: text="Create…"
+    say: Finally, to start a new service, we go through the golden paths.
+
+  - highlight: '[data-testid="template-0"]'
+    say: One click, and the skeleton arrives with the pipeline and observability already wired in.
+    pause: 1.2

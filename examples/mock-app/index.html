@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Portail développeurs (maquette de test)</title>
+<title>Developer portal (test mock)</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",Roboto,system-ui,sans-serif;background:#f5f5f5;color:#222;display:flex;min-height:100vh}
 nav{width:220px;background:#171717;color:#ddd;padding:18px 0;flex:none}
@@ -32,50 +32,50 @@ button{background:#00796b;color:#fff;border:0;border-radius:4px;padding:8px 16px
 <body>
 <nav>
   <div class="logo">DevPortal</div>
-  <a href="#/catalog" data-nav="catalog">Catalogue</a>
-  <a href="#/create" data-nav="create">Créer…</a>
+  <a href="#/catalog" data-nav="catalog">Catalog</a>
+  <a href="#/create" data-nav="create">Create…</a>
   <a href="#/docs" data-nav="docs">Docs</a>
 </nav>
 <main id="app"></main>
 <script>
 const C=[
- {n:'checkout-api',s:'commerce',o:'team-checkout',t:'service',l:'production',d:'API du tunnel de commande'},
- {n:'checkout-batch',s:'commerce',o:'team-checkout',t:'service',l:'production',d:'Traitements de nuit des commandes'},
- {n:'search-service',s:'recherche',o:'team-search',t:'service',l:'production',d:'Recherche plein texte du catalogue produits'},
- {n:'platform-docs',s:'plateforme',o:'team-platform',t:'documentation',l:'experimental',d:'Standards et golden paths de la plateforme'},
- {n:'cert-manager',s:'plateforme',o:'team-platform',t:'service',l:'production',d:'Émission de certificats TLS'},
+ {n:'checkout-api',s:'commerce',o:'team-checkout',t:'service',l:'production',d:'Checkout funnel API'},
+ {n:'checkout-batch',s:'commerce',o:'team-checkout',t:'service',l:'production',d:'Nightly order processing'},
+ {n:'search-service',s:'search',o:'team-search',t:'service',l:'production',d:'Full-text search over the product catalog'},
+ {n:'platform-docs',s:'platform',o:'team-platform',t:'documentation',l:'experimental',d:'Platform standards and golden paths'},
+ {n:'cert-manager',s:'platform',o:'team-platform',t:'service',l:'production',d:'TLS certificate issuance'},
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=document.getElementById('app');
 function nav(k){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.nav===k))}
 function catalog(){
   nav('catalog');
-  app.innerHTML=`<header><h1>Catalogue ACME</h1><p>Tous les composants déclarés par les équipes</p></header>
-  <div class="wrap"><div class="card"><input type="search" placeholder="Filtrer" aria-label="Filtrer le catalogue">
-  <table data-testid="catalog-table"><thead><tr><th>Nom</th><th>Système</th><th>Propriétaire</th><th>Type</th><th>Cycle de vie</th><th>Description</th></tr></thead><tbody></tbody></table></div>
-  <p class="mock">Maquette de test, données fictives.</p></div>`;
+  app.innerHTML=`<header><h1>ACME Catalog</h1><p>Every component declared by the teams</p></header>
+  <div class="wrap"><div class="card"><input type="search" placeholder="Filter" aria-label="Filter the catalog">
+  <table data-testid="catalog-table"><thead><tr><th>Name</th><th>System</th><th>Owner</th><th>Type</th><th>Lifecycle</th><th>Description</th></tr></thead><tbody></tbody></table></div>
+  <p class="mock">Test mock, fictitious data.</p></div>`;
   const tb=app.querySelector('tbody'),f=app.querySelector('input');
   const draw=()=>{const v=f.value.toLowerCase();tb.innerHTML=C.filter(c=>!v||c.n.includes(v)||c.d.toLowerCase().includes(v)).map(c=>`<tr data-testid="row-${esc(c.n)}"><td><a href="#/catalog/default/component/${esc(c.n)}">${esc(c.n)}</a></td><td>${esc(c.s)}</td><td>${esc(c.o)}</td><td>${esc(c.t)}</td><td>${esc(c.l)}</td><td>${esc(c.d)}</td></tr>`).join('')};
   f.addEventListener('input',draw);draw();
 }
 function entity(name,tab){
   nav('catalog');const c=C.find(x=>x.n===name)||C[0];tab=tab||'overview';
-  const T=[['overview','Vue d\'ensemble'],['ci','CI/CD'],['api','API'],['docs','Docs']];
+  const T=[['overview','Overview'],['ci','CI/CD'],['api','API'],['docs','Docs']];
   let body='';
-  if(tab==='overview')body=`<div class="grid"><div class="card" data-testid="about-card"><h2>À propos</h2><dl><dt>Propriétaire</dt><dd>${esc(c.o)}</dd><dt>Système</dt><dd>${esc(c.s)}</dd><dt>Type</dt><dd>${esc(c.t)}</dd><dt>Cycle de vie</dt><dd>${esc(c.l)}</dd><dt>Tags</dt><dd><span class="chip">java</span><span class="chip">kafka</span></dd></dl></div>
-   <div class="card" data-testid="relations-card"><h2>Relations</h2><p>Dépend de <b>cert-manager</b> et <b>search-service</b>.<br>Consommé par <b>checkout-batch</b>.</p></div>
-   <div class="card"><h2>Liens</h2><p>Dépôt Git · Tableau de bord · Runbook</p></div></div>`;
-  if(tab==='ci')body=`<div class="card" data-testid="ci-card"><h2>Derniers pipelines</h2>${['#412 main','#411 main','#410 feature/one-click','#409 main'].map((r,i)=>`<div class="run"><span>${r}</span><span class="${i===2?'ko':'ok'}">${i===2?'échec':'succès'}</span></div>`).join('')}</div>`;
-  if(tab==='api')body=`<div class="card"><h2>API fournies</h2><p>checkout-v2 (OpenAPI 3)</p></div>`;
-  if(tab==='docs')body=`<div class="card"><h2>Documentation</h2><p>Architecture, exploitation, plan de reprise.</p></div>`;
+  if(tab==='overview')body=`<div class="grid"><div class="card" data-testid="about-card"><h2>About</h2><dl><dt>Owner</dt><dd>${esc(c.o)}</dd><dt>System</dt><dd>${esc(c.s)}</dd><dt>Type</dt><dd>${esc(c.t)}</dd><dt>Lifecycle</dt><dd>${esc(c.l)}</dd><dt>Tags</dt><dd><span class="chip">java</span><span class="chip">kafka</span></dd></dl></div>
+   <div class="card" data-testid="relations-card"><h2>Relations</h2><p>Depends on <b>cert-manager</b> and <b>search-service</b>.<br>Consumed by <b>checkout-batch</b>.</p></div>
+   <div class="card"><h2>Links</h2><p>Git repository · Dashboard · Runbook</p></div></div>`;
+  if(tab==='ci')body=`<div class="card" data-testid="ci-card"><h2>Latest pipelines</h2>${['#412 main','#411 main','#410 feature/one-click','#409 main'].map((r,i)=>`<div class="run"><span>${r}</span><span class="${i===2?'ko':'ok'}">${i===2?'failed':'passed'}</span></div>`).join('')}</div>`;
+  if(tab==='api')body=`<div class="card"><h2>Provided APIs</h2><p>checkout-v2 (OpenAPI 3)</p></div>`;
+  if(tab==='docs')body=`<div class="card"><h2>Documentation</h2><p>Architecture, operations, disaster recovery.</p></div>`;
   app.innerHTML=`<header><h1>${esc(c.n)}</h1><p>${esc(c.d)}</p></header><div class="tabs">${T.map(([k,l])=>`<a href="#/catalog/default/component/${esc(c.n)}/${k}" class="${k===tab?'on':''}">${l}</a>`).join('')}</div><div class="wrap">${body}</div>`;
 }
 function create(){
   nav('create');
-  const M=[['Service Java Spring','Squelette conforme aux standards, pipeline et observabilité inclus'],['Pipeline de données','Job batch avec ordonnancement et supervision'],['Site de documentation','Documentation versionnée avec le code']];
-  app.innerHTML=`<header><h1>Créer un composant</h1><p>Golden paths de la plateforme</p></header><div class="wrap"><div class="grid">${M.map(([t,d],i)=>`<div class="card" data-testid="template-${i}"><h2>${t}</h2><p>${d}</p><button>Choisir</button></div>`).join('')}</div></div>`;
+  const M=[['Java Spring service','Standards-compliant skeleton, pipeline and observability included'],['Data pipeline','Batch job with scheduling and monitoring'],['Documentation site','Docs versioned with the code']];
+  app.innerHTML=`<header><h1>Create a component</h1><p>Platform golden paths</p></header><div class="wrap"><div class="grid">${M.map(([t,d],i)=>`<div class="card" data-testid="template-${i}"><h2>${t}</h2><p>${d}</p><button>Choose</button></div>`).join('')}</div></div>`;
 }
-function docs(){nav('docs');app.innerHTML=`<header><h1>Documentation</h1><p>La documentation de tous les composants</p></header><div class="wrap"><div class="card"><p>platform-docs · checkout-api · search-service</p></div></div>`}
+function docs(){nav('docs');app.innerHTML=`<header><h1>Documentation</h1><p>Docs for every component</p></header><div class="wrap"><div class="card"><p>platform-docs · checkout-api · search-service</p></div></div>`}
 function route(){
   const h=location.hash.replace(/^#/,'')||'/catalog',p=h.split('/').filter(Boolean);
   if(p[0]==='catalog'&&p[3])return entity(p[3],p[4]);

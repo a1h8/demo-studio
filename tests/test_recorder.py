@@ -48,9 +48,9 @@ def test_alt_click_does_not_activate(session):
 
 def test_selectors_are_unique_on_page(session):
     page, rec, _, _ = session
-    page.click("text=Créer…"); page.wait_for_timeout(300)
+    page.click("text=Create…"); page.wait_for_timeout(300)
     page.click('[data-testid="template-1"] button'); page.wait_for_timeout(200)
-    page.click("text=Pipeline de données"); page.wait_for_timeout(200)
+    page.click("text=Data pipeline"); page.wait_for_timeout(200)
     for s in rec.steps:
         act, arg = scenario.action_of(s)
         if act in ("click", "highlight"):
@@ -71,4 +71,4 @@ def test_password_never_recorded(session):
     page.evaluate("document.querySelector('.card').insertAdjacentHTML('beforeend','<input type=password id=pw>')")
     page.fill("#pw", "secret123"); page.keyboard.press("Tab"); page.wait_for_timeout(300)
     assert not any("secret123" in str(s) for s in rec.steps)
-    assert any("mot de passe" in l for l in logs)
+    assert any("password" in l for l in logs)

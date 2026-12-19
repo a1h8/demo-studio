@@ -12,17 +12,17 @@ def test_defaults_merged(write_scn):
 
 
 @pytest.mark.parametrize("step,msg", [
-    ({"click": "a", "goto": "/x", "say": "s"}, "une seule action"),
-    ({}, "ni action ni texte"),
-    ({"fill": "input", "say": "s"}, "fill attend"),
-    ({"press": {"selector": "x"}}, "press attend"),
-    ("pas un dict", "format invalide"),
+    ({"click": "a", "goto": "/x", "say": "s"}, "only one action"),
+    ({}, "neither action nor text"),
+    ({"fill": "input", "say": "s"}, "fill expects"),
+    ({"press": {"selector": "x"}}, "press expects"),
+    ("not a dict", "invalid format"),
 ])
 def test_invalid_steps(write_scn, step, msg):
     with pytest.raises(scenario.ScenarioError) as e:
         scenario.load(write_scn({}, [step]))
-    assert "étape 1" in str(e.value)
-    if msg != "une seule action":
+    assert "step 1" in str(e.value)
+    if msg != "only one action":
         assert msg in str(e.value)
 
 
@@ -64,7 +64,7 @@ def test_relative_keeps_foreign_url():
 
 def test_write_then_load(tmp_path):
     p = tmp_path / "s.yaml"
-    steps = [{"goto": "/catalog", "say": "Voici l'été, « guillemets »"}, {"fill": {"selector": "input", "text": "x"}, "say": ""}]
+    steps = [{"goto": "/catalog", "say": "Here's a café, « quotes »"}, {"fill": {"selector": "input", "text": "x"}, "say": ""}]
     scenario.write(p, "Titre", {"base_url": "https://bs"}, steps)
     scn = scenario.load(p)
     assert scn["steps"] == steps and scn["title"] == "Titre"
