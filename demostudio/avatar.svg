@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="78 52 244 318" class="av">
+<defs>
+<clipPath id="cHead"><ellipse cx="200" cy="196" rx="97" ry="122"/></clipPath>
+<clipPath id="cEyeL"><path d="M137 208Q160 186 183 208Q160 225 137 208Z"/></clipPath>
+<clipPath id="cEyeR"><path d="M217 208Q240 186 263 208Q240 225 217 208Z"/></clipPath>
+<clipPath id="cMouth"><path id="mClip"/></clipPath>
+</defs>
+<rect x="-400" y="-400" width="1200" height="1300" fill="#e6edf7"/>
+<g id="all" stroke-linejoin="round" stroke-linecap="round">
+ <g id="body">
+  <path d="M170 290L170 352L230 352L230 290Z" fill="#eebd98" stroke="#8a5a40" stroke-width="2.4"/>
+  <path d="M40 480C44 418 82 380 142 364C160 359 168 352 172 344C184 362 216 362 228 344C232 352 240 359 258 364C318 380 356 418 360 480Z" fill="#2f8f83" stroke="#1f5f57" stroke-width="2.6"/>
+  <path d="M172 344C184 362 216 362 228 344" fill="none" stroke="#1f5f57" stroke-width="5"/>
+ </g>
+ <g id="headG">
+  <g fill="#f1c6a4" stroke="#8a5a40" stroke-width="2.2"><ellipse cx="104" cy="212" rx="14" ry="24"/><ellipse cx="296" cy="212" rx="14" ry="24"/></g>
+  <ellipse cx="200" cy="196" rx="97" ry="122" fill="#f1c6a4" stroke="#8a5a40" stroke-width="2.2"/>
+  <g clip-path="url(#cHead)"><ellipse cx="262" cy="230" rx="50" ry="110" fill="#e8b892" opacity=".7"/></g>
+  <path d="M101 196C92 112 140 66 200 66C262 66 309 110 299 196C292 156 276 132 250 122C226 138 178 140 148 120C124 134 108 160 101 196Z" fill="#4a2f22" stroke="#2e1c14" stroke-width="2.2"/>
+  <g id="face">
+   <g clip-path="url(#cHead)"><ellipse id="chL" cx="142" cy="252" rx="15" ry="8" fill="#f09090" opacity="0"/><ellipse id="chR" cx="258" cy="252" rx="15" ry="8" fill="#f09090" opacity="0"/></g>
+   <g clip-path="url(#cEyeL)"><rect x="134" y="187" width="52" height="40" fill="#fff"/><g id="irL"><circle cx="160" cy="208" r="10.5" fill="#7a5233" stroke="#4e321f" stroke-width="2"/><circle cx="160" cy="208" r="4.5" fill="#111"/><circle cx="163.5" cy="204.5" r="2.6" fill="#fff"/></g><rect id="lidL" x="134" y="179" width="52" height="16" fill="#f1c6a4"/><path id="lashL" d="M134 195L186 195" stroke="#3a2a22" stroke-width="3"/></g>
+   <g clip-path="url(#cEyeR)"><rect x="214" y="187" width="52" height="40" fill="#fff"/><g id="irR"><circle cx="240" cy="208" r="10.5" fill="#7a5233" stroke="#4e321f" stroke-width="2"/><circle cx="240" cy="208" r="4.5" fill="#111"/><circle cx="243.5" cy="204.5" r="2.6" fill="#fff"/></g><rect id="lidR" x="214" y="179" width="52" height="16" fill="#f1c6a4"/><path id="lashR" d="M214 195L266 195" stroke="#3a2a22" stroke-width="3"/></g>
+   <path d="M137 208Q160 186 183 208M217 208Q240 186 263 208" fill="none" stroke="#3a2a22" stroke-width="2.6"/>
+   <path id="brL" d="M138 180C148 172 166 170 182 176" fill="none" stroke="#4a2f22" stroke-width="5"/>
+   <path id="brR" d="M262 180C252 172 234 170 218 176" fill="none" stroke="#4a2f22" stroke-width="5"/>
+   <path d="M197 232C192 244 190 252 197 256C201 258 206 257 209 253" fill="none" stroke="#8a5a40" stroke-width="2.2"/>
+   <g id="mouth" stroke-linecap="round">
+    <path id="mL" fill="#e9a1a0"/>
+    <path id="mF" fill="#4a1520"/>
+    <g clip-path="url(#cMouth)"><path id="mT" fill="none" stroke="#fff"/><ellipse id="mTo" cx="200" rx="16" ry="7" fill="#d9737a"/></g>
+    <path id="mU" fill="none" stroke="#7a4438" stroke-width="2"/>
+    <path id="dL" fill="none" stroke="#8a5a40" stroke-width="2"/><path id="dR" fill="none" stroke="#8a5a40" stroke-width="2"/>
+   </g>
+  </g>
+ </g>
+</g>
+</svg>

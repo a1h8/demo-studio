@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Portail développeurs (maquette de test)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",Roboto,system-ui,sans-serif;background:#f5f5f5;color:#222;display:flex;min-height:100vh}
+nav{width:220px;background:#171717;color:#ddd;padding:18px 0;flex:none}
+nav .logo{font-weight:700;color:#fff;font-size:20px;padding:0 20px 22px}
+nav a{display:block;color:#ddd;text-decoration:none;padding:11px 20px;border-left:4px solid transparent}
+nav a.on{background:#2a2a2a;border-left-color:#9bf0e1;color:#fff}
+main{flex:1;min-width:0}
+header{background:linear-gradient(90deg,#005b4b,#00796b);color:#fff;padding:26px 32px}
+header h1{margin:0;font-size:30px}header p{margin:4px 0 0;opacity:.85}
+.tabs{display:flex;gap:4px;background:#fff;padding:0 24px;border-bottom:1px solid #ddd}
+.tabs a{padding:12px 16px;color:#555;text-decoration:none;border-bottom:3px solid transparent}
+.tabs a.on{color:#00796b;border-bottom-color:#00796b;font-weight:600}
+.wrap{padding:24px 32px}
+.card{background:#fff;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.15);padding:18px 20px;margin-bottom:18px}
+.card h2{margin:0 0 12px;font-size:18px}
+input[type=search]{width:320px;padding:9px 12px;border:1px solid #bbb;border-radius:4px;font-size:15px}
+table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #eee}th{font-size:13px;color:#666;text-transform:uppercase}
+td a{color:#00796b;font-weight:600;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+dl{display:grid;grid-template-columns:140px 1fr;gap:8px 12px;margin:0}dt{color:#666;font-size:13px;text-transform:uppercase}dd{margin:0}
+.chip{display:inline-block;background:#e0f2f1;color:#00695c;border-radius:12px;padding:1px 10px;font-size:13px;margin-right:4px}
+button{background:#00796b;color:#fff;border:0;border-radius:4px;padding:8px 16px;font-size:14px;cursor:pointer}
+.run{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}.ok{color:#2e7d32;font-weight:600}.ko{color:#c62828;font-weight:600}
+.mock{font-size:12px;color:#888;margin-top:30px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">DevPortal</div>
+  <a href="#/catalog" data-nav="catalog">Catalogue</a>
+  <a href="#/create" data-nav="create">Créer…</a>
+  <a href="#/docs" data-nav="docs">Docs</a>
+</nav>
+<main id="app"></main>
+<script>
+const C=[
+ {n:'checkout-api',s:'commerce',o:'team-checkout',t:'service',l:'production',d:'API du tunnel de commande'},
+ {n:'checkout-batch',s:'commerce',o:'team-checkout',t:'service',l:'production',d:'Traitements de nuit des commandes'},
+ {n:'search-service',s:'recherche',o:'team-search',t:'service',l:'production',d:'Recherche plein texte du catalogue produits'},
+ {n:'platform-docs',s:'plateforme',o:'team-platform',t:'documentation',l:'experimental',d:'Standards et golden paths de la plateforme'},
+ {n:'cert-manager',s:'plateforme',o:'team-platform',t:'service',l:'production',d:'Émission de certificats TLS'},
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app');
+function nav(k){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.nav===k))}
+function catalog(){
+  nav('catalog');
+  app.innerHTML=`<header><h1>Catalogue ACME</h1><p>Tous les composants déclarés par les équipes</p></header>
+  <div class="wrap"><div class="card"><input type="search" placeholder="Filtrer" aria-label="Filtrer le catalogue">
+  <table data-testid="catalog-table"><thead><tr><th>Nom</th><th>Système</th><th>Propriétaire</th><th>Type</th><th>Cycle de vie</th><th>Description</th></tr></thead><tbody></tbody></table></div>
+  <p class="mock">Maquette de test, données fictives.</p></div>`;
+  const tb=app.querySelector('tbody'),f=app.querySelector('input');
+  const draw=()=>{const v=f.value.toLowerCase();tb.innerHTML=C.filter(c=>!v||c.n.includes(v)||c.d.toLowerCase().includes(v)).map(c=>`<tr data-testid="row-${esc(c.n)}"><td><a href="#/catalog/default/component/${esc(c.n)}">${esc(c.n)}</a></td><td>${esc(c.s)}</td><td>${esc(c.o)}</td><td>${esc(c.t)}</td><td>${esc(c.l)}</td><td>${esc(c.d)}</td></tr>`).join('')};
+  f.addEventListener('input',draw);draw();
+}
+function entity(name,tab){
+  nav('catalog');const c=C.find(x=>x.n===name)||C[0];tab=tab||'overview';
+  const T=[['overview','Vue d\'ensemble'],['ci','CI/CD'],['api','API'],['docs','Docs']];
+  let body='';
+  if(tab==='overview')body=`<div class="grid"><div class="card" data-testid="about-card"><h2>À propos</h2><dl><dt>Propriétaire</dt><dd>${esc(c.o)}</dd><dt>Système</dt><dd>${esc(c.s)}</dd><dt>Type</dt><dd>${esc(c.t)}</dd><dt>Cycle de vie</dt><dd>${esc(c.l)}</dd><dt>Tags</dt><dd><span class="chip">java</span><span class="chip">kafka</span></dd></dl></div>
+   <div class="card" data-testid="relations-card"><h2>Relations</h2><p>Dépend de <b>cert-manager</b> et <b>search-service</b>.<br>Consommé par <b>checkout-batch</b>.</p></div>
+   <div class="card"><h2>Liens</h2><p>Dépôt Git · Tableau de bord · Runbook</p></div></div>`;
+  if(tab==='ci')body=`<div class="card" data-testid="ci-card"><h2>Derniers pipelines</h2>${['#412 main','#411 main','#410 feature/one-click','#409 main'].map((r,i)=>`<div class="run"><span>${r}</span><span class="${i===2?'ko':'ok'}">${i===2?'échec':'succès'}</span></div>`).join('')}</div>`;
+  if(tab==='api')body=`<div class="card"><h2>API fournies</h2><p>checkout-v2 (OpenAPI 3)</p></div>`;
+  if(tab==='docs')body=`<div class="card"><h2>Documentation</h2><p>Architecture, exploitation, plan de reprise.</p></div>`;
+  app.innerHTML=`<header><h1>${esc(c.n)}</h1><p>${esc(c.d)}</p></header><div class="tabs">${T.map(([k,l])=>`<a href="#/catalog/default/component/${esc(c.n)}/${k}" class="${k===tab?'on':''}">${l}</a>`).join('')}</div><div class="wrap">${body}</div>`;
+}
+function create(){
+  nav('create');
+  const M=[['Service Java Spring','Squelette conforme aux standards, pipeline et observabilité inclus'],['Pipeline de données','Job batch avec ordonnancement et supervision'],['Site de documentation','Documentation versionnée avec le code']];
+  app.innerHTML=`<header><h1>Créer un composant</h1><p>Golden paths de la plateforme</p></header><div class="wrap"><div class="grid">${M.map(([t,d],i)=>`<div class="card" data-testid="template-${i}"><h2>${t}</h2><p>${d}</p><button>Choisir</button></div>`).join('')}</div></div>`;
+}
+function docs(){nav('docs');app.innerHTML=`<header><h1>Documentation</h1><p>La documentation de tous les composants</p></header><div class="wrap"><div class="card"><p>platform-docs · checkout-api · search-service</p></div></div>`}
+function route(){
+  const h=location.hash.replace(/^#/,'')||'/catalog',p=h.split('/').filter(Boolean);
+  if(p[0]==='catalog'&&p[3])return entity(p[3],p[4]);
+  if(p[0]==='create')return create();
+  if(p[0]==='docs')return docs();
+  catalog();
+}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>

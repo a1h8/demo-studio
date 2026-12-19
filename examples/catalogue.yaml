@@ -1,0 +1,36 @@
+# Scénario d'exemple joué sur la maquette (examples/mock-app).
+# Pour ta vraie application : change base_url, lance « login » une fois, puis « record » ou édite les étapes.
+title: Découvrir le catalogue
+config:
+  base_url: http://localhost:8765/index.html#
+  viewport: {width: 1440, height: 900}
+  voice: {engine: kokoro, voice: ff_siwis, speed: 1.0, model_dir: ../models}
+  notice: Voix de synthèse
+steps:
+  - slide: slides/intro.html
+    say: Bienvenue. En trois minutes, on va voir comment le catalogue répond à trois questions, quoi, qui, et dans quel état.
+
+  - goto: /catalog
+    say: Voici le catalogue. Chaque équipe y déclare ses composants, et la plateforme en tire tout le reste.
+
+  - fill: {selector: 'input[placeholder="Filtrer"]', text: checkout}
+    say: Je cherche ce qui touche au tunnel de commande.
+
+  - highlight: '[data-testid="row-checkout-api"]'
+    say: Pour chaque composant, on voit tout de suite son propriétaire et son cycle de vie.
+
+  - click: text="checkout-api"
+    say: J'ouvre l'API de commande.
+
+  - highlight: '[data-testid="about-card"]'
+    say: Ici, la fiche d'identité. Plus besoin de chercher qui appeler en cas d'incident.
+
+  - click: text="CI/CD"
+    say: Et dans l'onglet CI CD, l'état des derniers pipelines.
+
+  - click: text="Créer…"
+    say: Enfin, pour démarrer un nouveau service, on passe par les golden paths.
+
+  - highlight: '[data-testid="template-0"]'
+    say: Un clic, et le squelette arrive avec le pipeline et l'observabilité déjà branchés.
+    pause: 1.2

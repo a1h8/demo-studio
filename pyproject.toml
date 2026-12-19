@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["browser: lance un vrai Chromium (plus lent)"]
+addopts = "-q"
